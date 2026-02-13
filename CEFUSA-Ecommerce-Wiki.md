@@ -204,8 +204,7 @@ class OrderBuilder:
 
 
 --- 
-##
- Diagrama de Arquitectura
+## Diagrama de Arquitectura
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
