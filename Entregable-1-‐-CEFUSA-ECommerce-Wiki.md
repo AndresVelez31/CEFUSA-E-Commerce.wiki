@@ -1,5 +1,3 @@
-# CEFUSA E-Commerce
-
 CEFUSA E-Commerce es una API backend desarrollada con **Django y Django REST Framework** que simula el proceso de compra de una tienda online.
 
 El sistema implementa una arquitectura por capas y utiliza patrones de diseño para construir órdenes de compra, validar productos y manejar clientes.
