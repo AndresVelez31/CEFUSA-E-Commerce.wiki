@@ -44,7 +44,7 @@ CEFUSA-E-Commerce/ <br>
 │   ├── orders/                     # Checkout + órdenes + builder/factory<br>
 │   └── manage.py<br>
 ├── frontend/                       # React + Vite<br>
-└── PROYECTO-CONTEXTO-COMPLETO.md
+└── documentacion/
 
 ## Justificación de la Estructura de Carpetas
 
@@ -129,6 +129,9 @@ npm install <br>
 npm run dev
 
 ---
+# Diagrama del modelo
+<img width="800" alt="Observer Pattern State Flow-2026-03-06-095524" src="https://github.com/user-attachments/assets/5f6da1e6-1dd8-46c9-9032-88b99332fadc" />
+
 
 # Arquitectura del Sistema
 
