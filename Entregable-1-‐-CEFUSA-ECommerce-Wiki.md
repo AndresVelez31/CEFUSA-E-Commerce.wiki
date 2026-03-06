@@ -227,7 +227,7 @@ En el sistema se usa para crear servicios.
 
 
 ## Flujo de Checkout
-<img width="500" height="513" alt="image" src="https://github.com/user-attachments/assets/d0a074e2-0896-49d7-8f78-5e48e45b014c" />
+<img width="670" height="513" alt="image" src="https://github.com/user-attachments/assets/d0a074e2-0896-49d7-8f78-5e48e45b014c" />
 
 
 El proceso de checkout sigue el siguiente flujo:
