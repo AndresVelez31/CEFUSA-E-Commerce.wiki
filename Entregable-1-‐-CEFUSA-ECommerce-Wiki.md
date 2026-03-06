@@ -25,6 +25,14 @@ Construir una API de e-commerce modular y escalable que permita:
 - Git / GitHub
 
 ---
+# Equipo
+
+- Andres Velez — Models & Builder
+- Sebastian Salazar — Services & Factories
+- Nathalia Cardoza — Integration, Tests & Documentation
+
+---
+
 
 # Estructura del Proyecto
 
@@ -119,14 +127,6 @@ python manage.py runserver
 cd ../frontend <br>
 npm install <br>
 npm run dev
-
----
-
-# Equipo
-
-- Andres Velez — Models & Builder
-- Sebastian Salazar — Services & Factories
-- Nathalia Cardoza — Integration, Tests & Documentation
 
 ---
 
