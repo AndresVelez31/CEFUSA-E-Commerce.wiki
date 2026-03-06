@@ -27,17 +27,16 @@ Construir una API de e-commerce modular y escalable que permita:
 ---
 
 # Estructura del Proyecto
-CEFUSA-E-Commerce <br>
-│
-├── products<br>
-│
-├── customers<br>
-│
-├── orders<br>
-│
-└── CEFUSAECommerce<br>
-settings.py<br>
-urls.py<br>
+
+CEFUSA-E-Commerce/ <br>
+├── CEFUSAECommerce/                # Backend Django<br>
+│   ├── CEFUSAECommerce/            # Config global (settings, urls, admin_urls)<br>
+│   ├── products/                   # Catálogo + variantes + inventario<br>
+│   ├── customers/                  # Clientes<br>
+│   ├── orders/                     # Checkout + órdenes + builder/factory<br>
+│   └── manage.py<br>
+├── frontend/                       # React + Vite<br>
+└── PROYECTO-CONTEXTO-COMPLETO.md
 
 ## Justificación de la Estructura de Carpetas
 
@@ -103,7 +102,7 @@ cd CEFUSA-E-Commerce
 
 ### 2. Crear entorno virtual
 python3 -m venv venv<br>
-source venv/bin/activate
+source .venv/bin/activate
 
 ### 3. Instalar dependencias
 pip install django<br>
@@ -113,8 +112,13 @@ pip install djangorestframework<br>
 python manage.py makemigrations<br>
 python manage.py migrate<br>
 
-### 5. Ejecutar servidor
+### 5. Ejecutar backend (servidor)
 python manage.py runserver
+
+### 5. Ejecutar frontend 
+cd ../frontend <br>
+npm install <br>
+npm run dev
 
 ---
 
@@ -160,7 +164,7 @@ Responsabilidades:
 - Coordinar la creación de órdenes
 
 Ejemplo:
-orders/services/order_service.py
+orders/services.py
 
 
 ### 3. Domain Layer
@@ -197,7 +201,7 @@ En este proyecto se usa para construir una **orden de compra**.
 Esto permite agregar productos, cliente, dirección y descuentos de manera controlada.
 
 
-<img width="323" height="725" alt="image" src="https://github.com/user-attachments/assets/bcbdc8d3-d094-40d8-9a79-76008f521aa4" />
+<img width="270" height="525" alt="image" src="https://github.com/user-attachments/assets/bcbdc8d3-d094-40d8-9a79-76008f521aa4" />
 
 
 ### Ventajas
@@ -213,8 +217,7 @@ El Factory Pattern se utiliza para crear objetos sin exponer la lógica de creac
 
 En el sistema se usa para crear servicios.
 
-Ejemplo:
-ProductServiceFactory.create()
+<img width="400" height="531" alt="image" src="https://github.com/user-attachments/assets/05d9dff4-29a6-4605-8371-c5c4b6b6d41a" />
 
 ### Ventajas
 
@@ -224,17 +227,18 @@ ProductServiceFactory.create()
 
 
 ## Flujo de Checkout
-<img width="730" height="513" alt="image" src="https://github.com/user-attachments/assets/d0a074e2-0896-49d7-8f78-5e48e45b014c" />
+<img width="500" height="513" alt="image" src="https://github.com/user-attachments/assets/d0a074e2-0896-49d7-8f78-5e48e45b014c" />
 
 
 El proceso de checkout sigue el siguiente flujo:
 
 1. Cliente envía request de checkout
-2. Se valida la disponibilidad de productos (stock)
-4. Se crea o recupera el cliente
-5. Se construye la orden usando OrderBuilder
-6. Se guardan los items de la orden
-7. Se guardan datos en base de datos
+2. Se valida la disponibilidad de productos (Inventory)
+3. Se crea o actualiza cliente por email
+4. Se construye la orden usando OrderBuilder
+5. Se guardan los items de la orden
+6. Se reserva stock de cada variante
+7. Se notifica al cliente (si aplica)
 8. Se retorna respuesta al cliente
 
 ---
@@ -290,6 +294,8 @@ El **API Gateway centraliza**:
 - autenticación
 - control de tráfico
 - seguridad
+
+
 # API Endpoints
 
 Base URL
@@ -298,67 +304,52 @@ http://localhost:8000/api/
 ---
 
 ## Products
-
-### GET products<br>
 GET /api/products/<br>
+Lista productos activos con variantes e inventario.<br>
+
+Response (ejemplo):<br>
+<img width="356" height="431" alt="image" src="https://github.com/user-attachments/assets/3f271725-795b-4ead-89fe-931215f59456" /><br><br>
+
+POST /api/products/check-stock/
+Verifica disponibilidad de una variante.
+
+Request:<br>
+<img width="187" height="74" alt="image" src="https://github.com/user-attachments/assets/a410f8fc-67e4-4ddd-ac7a-751cb19a408f" />
+
 Response:<br>
-[<br>
-{
-"id":1,<br>
-"name":"Laptop",<br>
-"price":1200,<br>
-"stock":5<br>
-}<br>
-]
+<img width="353" height="97" alt="image" src="https://github.com/user-attachments/assets/8677d637-9807-4d3d-b55c-25ada09b525a" />
 
 ---
 
 ## Customers
+POST /api/customers/
+Crea cliente.
 
-### Create Customer<br>
-POST /api/customers/<br>
 Request:<br>
-{<br>
-"name":"Juan Perez",<br>
-"email":"juan@example.com"<br>
-}
+<img width="234" height="130" alt="image" src="https://github.com/user-attachments/assets/325ca6fb-3e8b-47e0-8eea-c1fd35e106e5" />
 
 ---
 
 ## Orders
-
-### Checkout
 POST /api/orders/checkout/
+Crea orden de compra.
 
 Request:<br>
-{<br>
-"customer":{<br>
-"name":"Juan Perez",<br>
-"email":"juan@example.com"<br>
-},<br>
-"items":[<br>
-{<br>
-"product_name":"Laptop",<br>
-"quantity":1,<br>
-"price":1200<br>
-}<br>
-],<br>
-"shipping_address":"Calle 123"<br>
-}<br>
+<img width="263" height="295" alt="image" src="https://github.com/user-attachments/assets/689af251-c20a-4e99-b1d5-83ca2a9aadbc" />
 
-Response:<br>
-{<br>
-"order_id":10,<br>
-"total":1200,<br>
-"status":"created"<br>
-}
+Response (éxito):<br>
+<img width="305" height="111" alt="image" src="https://github.com/user-attachments/assets/89058407-c106-4787-a7ed-73c2318c66f9" />
+
+Response (stock insuficiente):<br>
+<img width="326" height="129" alt="image" src="https://github.com/user-attachments/assets/9a5131c8-9691-43f0-be59-124e4b9dd5ea" />
 
 ---
 
 ## Tests
 
-Los tests verifican:
+Los tests deben validar:
 
-- Flujo de checkout
-- Validación de stock
-- Construcción de órdenes con Builder Pattern
+- Checkout con variant_id
+- Validación de stock por Inventory
+- Cálculo de subtotal/total con snapshots
+- Construcción de órdenes con OrderBuilder
