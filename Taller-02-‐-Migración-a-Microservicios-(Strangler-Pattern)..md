@@ -47,15 +47,16 @@ El módulo de pagos fue seleccionado por tres razones:
 graph TD
     Cliente["🌐 Cliente (Browser / App)"]
     Nginx["⚙️ Nginx :80\nOrquestador de Tráfico"]
-    Django["🐍 Django :8000\nMonolito Legacy\n/api/orders/ /admin/ /api/products/ /api/customers/"]
+    Django["🐍 Django :8000\nMonolito Legacy\n/api/orders/  /admin/  /api/products/  /api/customers/"]
     Flask["🔥 Flask :5000\nPayment Microservice\n/api/v2/checkout/"]
-    DB[("🗄️ SQLite / PostgreSQL\nBase de Datos")]
+    DB[("🗄️ SQLite\nBase de Datos")]
+    Pago["💳 Cálculo de pago\n(sin acceso directo a BD Django)"]
 
     Cliente -->|"HTTP :80"| Nginx
     Nginx -->|"location /api/v2/ → proxy_pass"| Flask
     Nginx -->|"location / → proxy_pass"| Django
     Django --> DB
-    Flask -->|"Sin acceso directo a BD"| Flask
+    Flask --> Pago
 ```
 
 ---
@@ -109,8 +110,9 @@ server {
 }
 ```
 
-**Nginx es el único punto de entrada público** en el puerto 80. Los servicios
-internos (Django:8000 y Flask:5000) no quedan expuestos directamente.
+Nginx es el punto de entrada recomendado para el esquema estrangulador en `:80`.
+En desarrollo también se usan accesos directos a `:8000` (Django) y `:5000` (Flask)
+para validaciones y depuración.
 
 ---
 
@@ -125,6 +127,8 @@ CEFUSAE-Commerce/
 │   └── test_app.py            ← Tests de integración (Persona 3)
 ├── nginx/
 │   └── nginx.conf             ← Enrutador Strangler (Persona 2)
+├── start.ps1                  ← Arranque local Django + Flask + Nginx + Frontend
+├── stop.ps1                   ← Detención local de servicios
 └── documentacion/
     └── wiki_migracion_microservicios.md  ← Este documento
 ```
@@ -175,4 +179,26 @@ GET http://localhost/api/products/
 ```bash
 POST http://localhost/api/orders/checkout/
 → Sigue siendo atendido por Django (CreateOrderView) ✅
+```
+
+---
+
+## Ejecución Local Actual
+
+Arranque completo del entorno local:
+
+```powershell
+.\start.ps1
+```
+
+Esto inicia:
+- Django en `http://localhost:8000`
+- Flask en `http://localhost:5000`
+- Nginx en `http://localhost`
+- Frontend React/Vite
+
+Detención de servicios:
+
+```powershell
+.\stop.ps1
 ```
