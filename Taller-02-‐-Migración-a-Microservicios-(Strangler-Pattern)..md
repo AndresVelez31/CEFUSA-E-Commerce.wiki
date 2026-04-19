@@ -128,9 +128,7 @@ CEFUSAE-Commerce/
 ├── nginx/
 │   └── nginx.conf             ← Enrutador Strangler (Persona 2)
 ├── start.ps1                  ← Arranque local Django + Flask + Nginx + Frontend
-├── stop.ps1                   ← Detención local de servicios
-└── documentacion/
-    └── wiki_migracion_microservicios.md  ← Este documento
+└── stop.ps1                   ← Detención local de servicios
 ```
 
 ---
