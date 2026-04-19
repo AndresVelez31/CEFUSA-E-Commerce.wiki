@@ -26,16 +26,43 @@ por lo que fue el candidato principal para aplicar Strangler Pattern.
 
 ```mermaid
 graph TD
-    Cliente[Cliente]
-    Nginx[Nginx :80]
-    Django[Django :8000\nLegacy APIs]
-    Flask[Flask :5000\n/api/v2/checkout/]
+
+    Docker[" Docker / docker-compose\nInfraestructura"]
+
     Postgres[(PostgreSQL :5432)]
 
+    Docker --> Nginx
+    Docker --> Django
+    Docker --> Flask
+    Docker --> Postgres
+
+    Cliente[" Cliente (Browser / App)"]
+
+    Nginx[" Nginx :80\nOrquestador de tráfico"]
+
+    Django[" Django :8000\nMonolito Legacy"]
+    Flask[" Flask :5000\n/api/v2/checkout/"]
+
+    Orders[" OrderService\nCheckout + Validación + Stock"]
+    Admin[" Admin API\n/api/admin/orders/"]
+    Dashboard[" Dashboard API\n/api/admin/dashboard/"]
+
+    %% Flujo del usuario (REAL)
     Cliente --> Nginx
+
     Nginx -->|/api/v2/*| Flask
-    Nginx -->|/ y /api/orders/*| Django
+    Nginx -->|/api/orders/* y /| Django
+
+    %% Backend Django
+    Django --> Orders
+    Django --> Admin
+    Django --> Dashboard
+
+    %% Base de datos
     Django --> Postgres
+    Orders --> Postgres
+    Admin --> Postgres
+    Dashboard --> Postgres
 ```
 
 ## Separación Técnica
