@@ -47,7 +47,7 @@ El módulo de pagos fue seleccionado por tres razones:
 graph TD
     Cliente["🌐 Cliente (Browser / App)"]
     Nginx["⚙️ Nginx :80\nOrquestador de Tráfico"]
-    Django["🐍 Django :8000\nMonolito Legacy\n/api/v1/  /admin/  /api/products/  /api/customers/"]
+    Django["🐍 Django :8000\nMonolito Legacy\n/api/orders/ /admin/ /api/products/ /api/customers/"]
     Flask["🔥 Flask :5000\nPayment Microservice\n/api/v2/checkout/"]
     DB[("🗄️ SQLite / PostgreSQL\nBase de Datos")]
 
@@ -65,7 +65,7 @@ graph TD
 ### Antes del Strangler (Monolito puro)
 
 ```
-POST /api/v1/checkout/
+POST /api/orders/checkout/
     → Django → CreateOrderView
     → OrderService.create_order() [8 pasos bloqueantes]
     → PaymentProcessorFactory.create().process_payment()
@@ -76,7 +76,7 @@ POST /api/v1/checkout/
 ### Después del Strangler
 
 ```
-POST /api/v1/checkout/  → Nginx → Django (sin cambios, legacy intacto)
+POST /api/orders/checkout/  → Nginx → Django (sin cambios, legacy intacto)
 
 POST /api/v2/checkout/  → Nginx → Flask Payment Service
                                   → _process_payment(amount, discount_code)
@@ -121,7 +121,6 @@ CEFUSAE-Commerce/
 ├── CEFUSAECommerce/           ← Monolito Django (sin cambios)
 ├── flask_payment_service/     ← Microservicio nuevo (Persona 1)
 │   ├── app.py                 ← Lógica de pagos extraída
-│   ├── Dockerfile
 │   ├── requirements.txt
 │   └── test_app.py            ← Tests de integración (Persona 3)
 ├── nginx/
@@ -137,7 +136,7 @@ CEFUSAE-Commerce/
 | Métrica | Antes (Monolito) | Después (Strangler) |
 |---|---|---|
 | Escalabilidad de pagos | Ligada al monolito completo | Flask escala independientemente |
-| Riesgo de deploy | Alto — reinicia todo Django | Bajo — solo se reinicia Flask |
+| Riesgo de cambios en pagos | Alto — afecta flujo completo en Django | Bajo — cambios aislados en Flask |
 | Latencia bajo carga | Alta — hilo bloqueante | Baja — proceso aislado |
 | Cobertura de tests | Tests integrados en Django | Suite aislada en `test_app.py` |
 | Tiempo de respuesta | ~800ms (estimado) | ~200ms (estimado, Flask ligero) |
@@ -146,9 +145,9 @@ CEFUSAE-Commerce/
 
 ## Evidencia de Funcionamiento
 
-### Flask — Health Check
+### Flask — Health Check (directo al servicio)
 ```bash
-GET http://localhost/api/v2/health
+GET http://localhost:5000/health
 → {"service": "flask-payment-service", "status": "ok"}
 ```
 
@@ -170,4 +169,10 @@ Body: {"amount": 120000, "discount_code": "SAVE10", "order_reference": "ORD-001"
 ```bash
 GET http://localhost/api/products/
 → Lista de productos CEFUSA ✅ (Django responde sin cambios)
+```
+
+### Django — Checkout Legacy (sin romperse)
+```bash
+POST http://localhost/api/orders/checkout/
+→ Sigue siendo atendido por Django (CreateOrderView) ✅
 ```
