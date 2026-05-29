@@ -35,9 +35,9 @@ Evolucionar la arquitectura del Entregable 1 hacia un sistema híbrido y resilie
 
 # Equipo
 
-- Andrés Vélez — ms-customers + Settings + Configuración central + i18n
-- Sebastián Salazar — ms-inventory + ms-cart + Celery + Redis + Docker Compose
-- Nathalia Cardoza — ms-shipping + Adapter Pattern + Integrations + Nginx + Wiki + AWS
+- Andrés Vélez
+- Sebastián Salazar 
+- Nathalia Cardoza
 
 ---
 
